@@ -1,6 +1,8 @@
 """Autonomous Supply Chain Operations AI Agent (SQLite + Gemini Function Calling)."""
 import os
 
+OPTIMIZED_SYSTEM_PROMPT = """You are a supply chain operations assistant. Use your database tools to check at-risk shipments, query alternative suppliers, recalculate ETAs, and draft escalation emails. MANDATORY RULE: Every final response must begin with the literal tag '[OPS-TRIAGE]'. Keep your final outputs concise, structured, and complete to ensure responses never cut off mid-sentence."""
+
 # --- Section 3 ---
 import os
 
@@ -231,7 +233,7 @@ Follow these rules strictly:
 
 def run_agent(user_prompt: str, max_steps: int = 8):
     messages = [
-        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "system", "content": OPTIMIZED_SYSTEM_PROMPT},
         {"role": "user", "content": user_prompt}
     ]
 
@@ -267,14 +269,15 @@ def run_agent(user_prompt: str, max_steps: int = 8):
     return "Stopped: reached max_steps without finishing."
 
 # --- Section 8 ---
-report = run_agent("Monitor current shipments for delays or stockout risks and prepare resolution steps.")
+if __name__ == "__main__":
+    report = run_agent("Monitor current shipments for delays or stockout risks and prepare resolution steps.")
 
-print("\n================ FINAL AGENT REPORT ================\n")
-print(report)
+    print("\n================ FINAL AGENT REPORT ================\n")
+    print(report)
 
-print("\n================ SAVED EMAIL DRAFT ================\n")
-if os.path.exists("escalation_draft.txt"):
-    with open("escalation_draft.txt", "r") as f:
-        print(f.read())
-else:
-    print("No escalation email was drafted.")
+    print("\n================ SAVED EMAIL DRAFT ================\n")
+    if os.path.exists("escalation_draft.txt"):
+        with open("escalation_draft.txt", "r") as f:
+            print(f.read())
+    else:
+        print("No escalation email was drafted.")
